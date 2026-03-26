@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: log-api-emptydir
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: log-api-emptydir
+      tier: backend
+
+  template:
+    metadata:
+      name: log-api-emptydir-pod
+      labels:
+        app: log-api-emptydir
+        tier: backend
+
+    spec:
+      volumes:
+        - name: logs-volume
+          emptyDir: {}
+
+      containers:
+        - name: log-api-container
+          image: log-api:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "100m"
+            limits:
+              memory: "128Mi"
+              cpu: "200m"
+          volumeMounts:
+            - name: logs-volume
+              mountPath: /app/logs
